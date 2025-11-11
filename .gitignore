@@ -1,0 +1,20 @@
+# Node
+frontend/node_modules
+frontend/.next
+frontend/npm-debug.log
+
+# Python
+.venv
+ai_service/__pycache__
+*.pyc
+
+# Dotnet
+backend/bin
+backend/obj
+
+# General
+.DS_Store
+.env
+**/.env
+**/.DS_Store
+

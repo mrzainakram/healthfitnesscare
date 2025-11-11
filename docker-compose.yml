@@ -1,0 +1,54 @@
+version: "3.9"
+
+services:
+  postgres:
+    image: postgres:16
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: appuser
+      POSTGRES_PASSWORD: appsecret
+      POSTGRES_DB: healthfitness
+    ports:
+      - "5434:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+
+  ai_service:
+    build:
+      context: ./ai_service
+    ports:
+      - "8000:8000"
+    depends_on:
+      - postgres
+
+  backend:
+    build:
+      context: ./backend
+    environment:
+      ASPNETCORE_ENVIRONMENT: Development
+      ConnectionStrings__Default: Host=postgres;Port=5432;Database=healthfitness;Username=appuser;Password=appsecret
+      Jwt__Issuer: HealthFitnessTracker
+      Jwt__Audience: HealthFitnessTrackerUsers
+      Jwt__SecretKey: SuperSecretKeyForDockerCompose!123
+      Jwt__ExpiryMinutes: "240"
+      AiService__BaseUrl: http://ai_service:8000
+    ports:
+      - "5100:5000"
+    depends_on:
+      - postgres
+      - ai_service
+
+  frontend:
+    build:
+      context: ./frontend
+    environment:
+      NEXT_PUBLIC_API_BASE_URL: http://localhost:5100
+      NEXT_PUBLIC_SIGNALR_URL: http://localhost:5100
+    ports:
+      - "3000:3000"
+    depends_on:
+      - backend
+
+volumes:
+  pgdata:
+
